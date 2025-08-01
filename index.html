@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>たしざん６</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .title {
+            color: #ff6b9d;
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .problem-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .problem-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 3em;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .answer-input {
+            font-size: 1em;
+            padding: 10px 15px;
+            border: 3px solid #ff9a9e;
+            border-radius: 15px;
+            text-align: center;
+            width: 100px;
+            background: #fef7f7;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 10px rgba(255, 107, 157, 0.3);
+        }
+
+        .message {
+            font-size: 1.8em;
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .correct {
+            color: #4CAF50;
+            font-weight: bold;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        .incorrect {
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        .sort-button {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1.4em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .sort-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .sort-button:active {
+            transform: translateY(0);
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 1000px;
+            align-items: flex-end;
+        }
+
+        .column-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 5px;
+            min-width: 100px;
+            min-height: 50px;
+        }
+
+        .column-label {
+            background: #667eea;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            animation: cardAppear 0.5s ease-out;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .card.sorting {
+            animation: cardSort 0.5s ease-in-out;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes cardSort {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .progress {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .completion-message {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            font-size: 2em;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: celebrationPulse 2s infinite;
+        }
+
+        @keyframes celebrationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">たしざん６</h1>
+    </div>
+
+    <div class="progress">
+        <span id="progress-text">もんだい 1 / 36</span>
+    </div>
+
+    <div class="problem-area" id="problem-area">
+        <div class="problem-container">
+            <span id="problem-left"></span>
+            <span>＝</span>
+            <input type="text" class="answer-input" id="answer" maxlength="2">
+        </div>
+        <div class="message" id="message"></div>
+    </div>
+
+    <button class="sort-button" id="sort-button" style="display: none;">なんべらえかえ</button>
+
+    <div class="cards-container" id="cards-container">
+        <div class="column-wrapper">
+            <div class="column" data-answer="11"></div>
+            <div class="column-label">11</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="12"></div>
+            <div class="column-label">12</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="13"></div>
+            <div class="column-label">13</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="14"></div>
+            <div class="column-label">14</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="15"></div>
+            <div class="column-label">15</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="16"></div>
+            <div class="column-label">16</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="17"></div>
+            <div class="column-label">17</div>
+        </div>
+        <div class="column-wrapper">
+            <div class="column" data-answer="18"></div>
+            <div class="column-label">18</div>
+        </div>
+    </div>
+
+    <script>
+        class TashizanGame {
+            constructor() {
+                this.problems = this.generateProblems();
+                this.currentIndex = 0;
+                this.solvedProblems = new Set();
+                this.correctMessages = ['すごい！', 'やったね！', 'せいかい！', 'がんばった！'];
+                this.incorrectMessage = 'もういちど、かんがえましょう';
+                this.isProcessing = false; // 連続入力防止フラグ
+                this.cardData = {}; // カードデータを保存
+                
+                this.problemLeftElement = document.getElementById('problem-left');
+                this.answerInput = document.getElementById('answer');
+                this.messageElement = document.getElementById('message');
+                this.progressElement = document.getElementById('progress-text');
+                this.cardsContainer = document.getElementById('cards-container');
+                this.sortButton = document.getElementById('sort-button');
+                
+                this.setupEventListeners();
+                this.showNextProblem();
+            }
+
+            generateProblems() {
+                const problems = [];
+                for (let a = 2; a <= 9; a++) {
+                    for (let b = 2; b <= 9; b++) {
+                        const sum = a + b;
+                        if (sum >= 11 && sum <= 18) {
+                            problems.push({ a, b, answer: sum });
+                        }
+                    }
+                }
+                return this.shuffleArray(problems);
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            setupEventListeners() {
+                this.answerInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault(); // デフォルトの動作を防止
+                        if (!this.isProcessing) {
+                            this.checkAnswer();
+                        }
+                    }
+                });
+
+                this.answerInput.addEventListener('input', () => {
+                    if (this.answerInput.value.length >= 2 && !this.isProcessing) {
+                        setTimeout(() => this.checkAnswer(), 100);
+                    }
+                });
+
+                this.sortButton.addEventListener('click', () => {
+                    this.sortCards();
+                });
+            }
+
+            showNextProblem() {
+                if (this.currentIndex >= this.problems.length) {
+                    this.showCompletion();
+                    return;
+                }
+
+                this.isProcessing = false; // 新しい問題では処理フラグをリセット
+                const problem = this.problems[this.currentIndex];
+                this.problemLeftElement.textContent = `${problem.a} ＋ ${problem.b}`;
+                this.answerInput.value = '';
+                this.messageElement.textContent = '';
+                this.messageElement.className = 'message';
+                this.progressElement.textContent = `もんだい ${this.currentIndex + 1} / 36`;
+                
+                setTimeout(() => {
+                    this.answerInput.focus();
+                }, 100);
+            }
+
+            checkAnswer() {
+                if (this.isProcessing) return; // 既に処理中の場合は何もしない
+                
+                const userAnswer = this.answerInput.value.trim();
+                if (userAnswer === '') return;
+
+                this.isProcessing = true; // 処理開始フラグ
+
+                // 全角数字を半角に変換
+                const normalizedAnswer = userAnswer.replace(/[０-９]/g, (s) => {
+                    return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+                });
+
+                const correctAnswer = this.problems[this.currentIndex].answer;
+                
+                if (parseInt(normalizedAnswer) === correctAnswer) {
+                    this.handleCorrectAnswer();
+                } else {
+                    this.handleIncorrectAnswer();
+                }
+            }
+
+            handleCorrectAnswer() {
+                const randomMessage = this.correctMessages[Math.floor(Math.random() * this.correctMessages.length)];
+                this.messageElement.textContent = randomMessage;
+                this.messageElement.className = 'message correct';
+                
+                this.addCard();
+                this.solvedProblems.add(this.currentIndex);
+                
+                // カードが1枚以上ある場合、並び替えボタンを表示
+                if (Object.keys(this.cardData).length > 0) {
+                    this.sortButton.style.display = 'block';
+                }
+                
+                setTimeout(() => {
+                    this.currentIndex++;
+                    this.showNextProblem();
+                }, 1500);
+            }
+
+            handleIncorrectAnswer() {
+                this.messageElement.textContent = this.incorrectMessage;
+                this.messageElement.className = 'message incorrect';
+                this.answerInput.value = '';
+                
+                setTimeout(() => {
+                    this.isProcessing = false; // 処理フラグをリセット
+                    this.answerInput.focus();
+                }, 1000);
+            }
+
+            addCard() {
+                const problem = this.problems[this.currentIndex];
+                const targetColumn = document.querySelector(`[data-answer="${problem.answer}"]`);
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.textContent = `${problem.a} ＋ ${problem.b}`; // 等号と和を削除
+                card.dataset.firstNumber = problem.a;
+                card.dataset.secondNumber = problem.b;
+                card.dataset.answer = problem.answer;
+                
+                // カードデータを保存
+                if (!this.cardData[problem.answer]) {
+                    this.cardData[problem.answer] = [];
+                }
+                this.cardData[problem.answer].push({
+                    a: problem.a,
+                    b: problem.b,
+                    answer: problem.answer,
+                    element: card
+                });
+                
+                targetColumn.appendChild(card);
+            }
+
+            sortCards() {
+                // 各列のカードを前項（最初の数）の大きい順に並び替え
+                for (let answer = 11; answer <= 18; answer++) {
+                    if (this.cardData[answer] && this.cardData[answer].length > 1) {
+                        const column = document.querySelector(`[data-answer="${answer}"]`);
+                        
+                        // 現在のカードにソートアニメーションを追加
+                        this.cardData[answer].forEach(cardInfo => {
+                            cardInfo.element.classList.add('sorting');
+                        });
+                        
+                        // データを前項の大きい順にソート（逆順に変更）
+                        this.cardData[answer].sort((a, b) => {
+                            if (a.a !== b.a) {
+                                return b.a - a.a; // 前項で比較（大きい順）
+                            }
+                            return b.b - a.b; // 前項が同じ場合は後項で比較（大きい順）
+                        });
+                        
+                        setTimeout(() => {
+                            // 列を空にして、ソート済みの順序で再配置
+                            column.innerHTML = '';
+                            this.cardData[answer].forEach((cardInfo, index) => {
+                                cardInfo.element.classList.remove('sorting');
+                                setTimeout(() => {
+                                    column.appendChild(cardInfo.element);
+                                }, index * 100);
+                            });
+                        }, 250);
+                    }
+                }
+            }
+
+            showCompletion() {
+                document.getElementById('problem-area').innerHTML = `
+                    <div class="completion-message">
+                        おめでとう！<br>
+                        ぜんぶせいかいしました！<br>
+                        とてもよくがんばりました！
+                    </div>
+                `;
+            }
+        }
+
+        // ゲーム開始
+        window.addEventListener('DOMContentLoaded', () => {
+            new TashizanGame();
+        });
+    </script>
+</body>
+</html>
